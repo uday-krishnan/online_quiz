@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-primary: 99 102 241;
+    --color-bg: 248 250 252;
+    --color-card: 255 255 255;
+    --color-text: 15 23 42;
+    --color-muted: 100 116 139;
+    --color-border: 226 232 240;
+  }
+  .dark {
+    --color-bg: 10 10 20;
+    --color-card: 20 20 35;
+    --color-text: 241 245 249;
+    --color-muted: 148 163 184;
+    --color-border: 51 65 85;
+  }
+  body {
+    @apply bg-[rgb(var(--color-bg))] text-[rgb(var(--color-text))] transition-colors duration-300;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20;
+  }
+  .dark .glass {
+    @apply bg-white/5 border-white/10;
+  }
+  .card {
+    @apply bg-[rgb(var(--color-card))] border border-[rgb(var(--color-border))] rounded-2xl shadow-sm;
+  }
+  .btn-primary {
+    @apply bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply bg-[rgb(var(--color-card))] border border-[rgb(var(--color-border))] hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold px-5 py-2.5 rounded-xl transition-all duration-200 active:scale-95;
+  }
+  .input {
+    @apply w-full bg-[rgb(var(--color-card))] border border-[rgb(var(--color-border))] rounded-xl pr-4 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition placeholder:text-[rgb(var(--color-muted))];
+  }
+  .label {
+    @apply block text-sm font-medium text-[rgb(var(--color-text))] mb-1.5;
+  }
+}
