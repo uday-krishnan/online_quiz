@@ -13,6 +13,8 @@ import Button from '../components/ui/Button';
 const schema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   description: z.string().min(5, 'Description must be at least 5 characters'),
+  category: z.string().min(2, 'Category must be at least 2 characters'),
+  difficulty: z.enum(['Easy', 'Medium', 'Hard']),
   duration: z.coerce.number().int().min(1, 'Duration must be at least 1 minute').max(300, 'Max 300 minutes'),
 });
 
@@ -21,12 +23,20 @@ export default function CreateQuizPage() {
   const createMutation = useCreateQuiz();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { duration: 30 },
+    defaultValues: {
+      category: 'General',
+      difficulty: 'Medium',
+      duration: 30,
+    },
   });
 
   const onSubmit = async (data) => {
     const quiz = await createMutation.mutateAsync(data);
-    navigate(ROUTES.QUIZ_DETAIL.replace(':id', quiz.id), { replace: true });
+    if (quiz?.id) {
+      navigate(ROUTES.QUIZ_DETAIL.replace(':id', quiz.id), { replace: true });
+    } else {
+      navigate(ROUTES.QUIZZES, { replace: true });
+    }
   };
 
   return (
@@ -64,6 +74,25 @@ export default function CreateQuizPage() {
                 {...register('description')}
               />
               {errors.description && <p className="text-xs text-red-500">{errors.description.message}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Input
+                label="Category"
+                placeholder="e.g. Java, Science"
+                error={errors.category?.message}
+                {...register('category')}
+              />
+
+              <div className="space-y-1.5">
+                <label className="label">Difficulty</label>
+                <select className="input" {...register('difficulty')}>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+                {errors.difficulty && <p className="text-xs text-red-500">{errors.difficulty.message}</p>}
+              </div>
             </div>
 
             <Input

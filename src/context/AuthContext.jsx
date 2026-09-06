@@ -26,14 +26,15 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const { data } = await authApi.login(credentials);
-    const { token } = data;
+    const { token, user: backendUser } = data;
+    if (!token) throw new Error(data.message || 'Login failed');
     const decoded = decodeToken(token);
 
     const userData = {
-      id: decoded?.id,
-      name: decoded?.name || credentials.email.split('@')[0],
-      email: decoded?.sub || credentials.email,
-      role: decoded?.role || 'USER',
+      id: backendUser?.id ?? decoded?.id ?? null,
+      name: backendUser?.name || decoded?.name || credentials.email.split('@')[0],
+      email: backendUser?.email || decoded?.sub || credentials.email,
+      role: backendUser?.role || decoded?.role || 'USER',
       token,
     };
 

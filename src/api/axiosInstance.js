@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { getToken, removeToken, removeUser } from '../utils';
-import { API_BASE_URL } from '../constants';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api',

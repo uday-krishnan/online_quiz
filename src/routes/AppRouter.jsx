@@ -34,21 +34,30 @@ export default function AppRouter() {
         <Route path={ROUTES.REGISTER} element={<GuestRoute><RegisterPage /></GuestRoute>} />
       </Route>
 
-      {/* Protected App */}
+      {/* Protected Application */}
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to={ROUTES.DASHBOARD} replace />} />
         <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
         <Route path={ROUTES.QUIZZES} element={<QuizzesPage />} />
+        <Route path="/quiz/:id" element={<Navigate to="/quizzes/:id" replace />} />
         <Route path={ROUTES.QUIZ_DETAIL} element={<QuizDetailPage />} />
         <Route path={ROUTES.QUIZ_TAKE} element={<TakeQuizPage />} />
         <Route path={ROUTES.QUIZ_RESULT} element={<QuizResultPage />} />
+        <Route path="/quiz/:id/result" element={<Navigate to="/quizzes/:id/result" replace />} />
+        <Route path={ROUTES.HISTORY} element={<HistoryPage />} />
+        <Route path={ROUTES.LEADERBOARD} element={<LeaderboardPage />} />
+        <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
+
+        {/* Admin Protected Routes */}
+        <Route path={ROUTES.ADMIN} element={<ProtectedRoute adminOnly><Navigate to={ROUTES.ADMIN_QUIZZES} replace /></ProtectedRoute>} />
+        <Route path={ROUTES.ADMIN_QUIZZES} element={<ProtectedRoute adminOnly><QuizzesPage /></ProtectedRoute>} />
+        <Route path={ROUTES.ADMIN_CREATE_QUIZ} element={<ProtectedRoute adminOnly><CreateQuizPage /></ProtectedRoute>} />
+        <Route path={ROUTES.ADMIN_EDIT_QUIZ} element={<ProtectedRoute adminOnly><EditQuizPage /></ProtectedRoute>} />
+        <Route path={ROUTES.ADMIN_QUESTIONS} element={<ProtectedRoute adminOnly><QuizDetailPage /></ProtectedRoute>} />
         <Route path={ROUTES.CREATE_QUIZ} element={<ProtectedRoute adminOnly><CreateQuizPage /></ProtectedRoute>} />
         <Route path={ROUTES.EDIT_QUIZ} element={<ProtectedRoute adminOnly><EditQuizPage /></ProtectedRoute>} />
         <Route path={ROUTES.ADD_QUESTION} element={<ProtectedRoute adminOnly><AddQuestionPage /></ProtectedRoute>} />
         <Route path={ROUTES.EDIT_QUESTION} element={<ProtectedRoute adminOnly><EditQuestionPage /></ProtectedRoute>} />
-        <Route path={ROUTES.HISTORY} element={<HistoryPage />} />
-        <Route path={ROUTES.LEADERBOARD} element={<LeaderboardPage />} />
-        <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
       </Route>
 
       {/* Catch all */}

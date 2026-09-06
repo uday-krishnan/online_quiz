@@ -11,6 +11,15 @@ export function useQuizzes() {
   });
 }
 
+export function useQuiz(id) {
+  return useQuery({
+    queryKey: ['quiz', String(id)],
+    queryFn: () => quizApi.getById(id).then((r) => r.data),
+    enabled: !!id,
+    staleTime: 30_000,
+  });
+}
+
 export function useCreateQuiz() {
   const qc = useQueryClient();
   return useMutation({
@@ -63,6 +72,7 @@ export function useAddQuestion() {
     mutationFn: (data) => questionApi.add(data).then((r) => r.data),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['questions', String(vars.quizId)] });
+      qc.invalidateQueries({ queryKey: ['quizzes'] });
       toast.success('Question added!');
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to add question'),
@@ -87,28 +97,18 @@ export function useDeleteQuestion() {
     mutationFn: ({ id, quizId }) => questionApi.delete(id).then(() => ({ quizId })),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['questions', String(vars.quizId)] });
+      qc.invalidateQueries({ queryKey: ['quizzes'] });
       toast.success('Question deleted!');
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to delete question'),
   });
 }
 
-// ── Attempt hooks ─────────────────────────────────────────────────
-export function useUserAttempts(userId) {
-  const qc = useQueryClient();
+// ── Attempt & History hooks ───────────────────────────────────────
+export function useUserAttempts() {
   return useQuery({
-    queryKey: ['attempts', userId],
-    queryFn: async () => {
-      const { data: attempts } = await attemptApi.getByUser(userId);
-      return attempts.map((a) => {
-        if (a.totalQuestions) return a;
-        const cachedQuestions = qc.getQueryData(['questions', String(a.quizId)]);
-        const cachedMeta = qc.getQueryData(['attemptMeta', a.quizId]);
-        const totalQuestions = cachedQuestions?.length ?? cachedMeta ?? null;
-        return { ...a, totalQuestions };
-      });
-    },
-    enabled: !!userId,
+    queryKey: ['my-attempts'],
+    queryFn: () => attemptApi.getMyHistory().then((r) => r.data),
     staleTime: 30_000,
   });
 }
@@ -125,11 +125,9 @@ export function useSubmitQuiz() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data) => attemptApi.submit(data).then((r) => r.data),
-    onSuccess: (result, vars) => {
-      // Invalidate and refetch attempts, result already has totalQuestions
-      qc.invalidateQueries({ queryKey: ['attempts', vars.userId] });
-      // Store totalQuestions in a lookup so history can use it
-      qc.setQueryData(['attemptMeta', vars.quizId], result.totalQuestions);
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-attempts'] });
+      qc.invalidateQueries({ queryKey: ['leaderboard'] });
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to submit quiz'),
   });

@@ -28,7 +28,10 @@ export default function TakeQuizPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const handleTimerExpire = () => {
-    if (!submitted) { toast('⏰ Time is up! Submitting...'); handleSubmit(); }
+    if (!submitted) {
+      toast('⏰ Time is up! Submitting...');
+      handleSubmit();
+    }
   };
 
   const timer = useTimer(quiz?.duration || 30, handleTimerExpire);
@@ -41,7 +44,6 @@ export default function TakeQuizPage() {
     setSubmitted(true);
     setConfirmOpen(false);
     const payload = {
-      userId: user.id,
       quizId: Number(id),
       answers: questions.map((q) => ({
         questionId: q.id,
@@ -59,7 +61,7 @@ export default function TakeQuizPage() {
   const answered = Object.keys(answers).length;
   const question = questions[current];
 
-  if (isLoading) return <div className="max-w-2xl mx-auto space-y-4">{[1,2].map(i => <SkeletonCard key={i} />)}</div>;
+  if (isLoading) return <div className="max-w-2xl mx-auto space-y-4">{[1, 2].map(i => <SkeletonCard key={i} />)}</div>;
   if (!questions.length) return <div className="text-center py-20 text-slate-400">No questions in this quiz.</div>;
 
   return (
@@ -167,7 +169,7 @@ export default function TakeQuizPage() {
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title="Submit Quiz?"
-        description={`You've answered ${answered} of ${questions.length} questions. Once submitted, you can't change your answers.`}
+        description={`You've answered ${answered} of ${questions.length} questions. Once submitted, your score will be calculated by the server.`}
         confirmLabel="Submit"
         onConfirm={handleSubmit}
         loading={submitMutation.isPending}

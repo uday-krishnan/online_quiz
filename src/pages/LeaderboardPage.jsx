@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Trophy, Medal, TrendingUp, BookOpen } from 'lucide-react';
+import { Trophy, Medal, TrendingUp, BookOpen, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLeaderboard } from '../hooks/useQuizData';
 import Card from '../components/ui/Card';
@@ -19,9 +19,9 @@ export default function LeaderboardPage() {
   const { user } = useAuth();
   const { data: leaderboard = [], isLoading } = useLeaderboard();
 
-  // Only show users who have actually attempted quizzes and are known
+  // Valid entries with attempts
   const validLeaderboard = leaderboard.filter(
-    (e) => e.totalScore > 0 && e.name && e.name !== 'Unknown' && e.attemptCount > 0
+    (e) => e.name && e.name !== 'Unknown' && e.attemptCount > 0
   );
 
   const top3 = validLeaderboard.slice(0, 3);
@@ -34,24 +34,24 @@ export default function LeaderboardPage() {
           <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-3">
             <Trophy className="w-8 h-8 text-amber-500" />
           </div>
-          <h1 className="text-2xl font-bold">Top Performers</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Top performers across all quizzes</p>
+          <h1 className="text-2xl font-bold">Platform Leaderboard</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Top performers ranked by total score and quiz attempts</p>
         </div>
       </motion.div>
 
       {isLoading ? (
-        <div className="space-y-3">{[1,2,3,4,5].map(i => <SkeletonCard key={i} />)}</div>
+        <div className="space-y-3">{[1, 2, 3, 4, 5].map(i => <SkeletonCard key={i} />)}</div>
       ) : validLeaderboard.length === 0 ? (
-        <EmptyState icon={Trophy} title="No data yet" description="Complete some quizzes to appear on the leaderboard." />
+        <EmptyState icon={Trophy} title="No rankings yet" description="Complete a quiz to appear on the platform leaderboard." />
       ) : (
         <>
-          {/* Top 3 Podium — only show if at least 2 valid users */}
+          {/* Top 3 Podium (if at least 2 users) */}
           {top3.length >= 2 && (
             <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-3 gap-3">
               {[top3[1], top3[0], top3[2]].map((entry, i) => {
                 if (!entry) return <div key={i} />;
                 const rank = i === 1 ? 1 : i === 0 ? 2 : 3;
-                const style = RANK_STYLES[rank];
+                const style = RANK_STYLES[rank] || RANK_STYLES[3];
                 const isCurrentUser = String(entry.userId) === String(user?.id);
                 return (
                   <motion.div key={entry.userId} variants={item} className={`card p-4 text-center ${style.card} ${rank === 1 ? 'scale-105' : ''} ${isCurrentUser ? 'ring-2 ring-indigo-500' : ''}`}>
@@ -74,18 +74,22 @@ export default function LeaderboardPage() {
           {/* Full Rankings */}
           <div>
             <h2 className="font-bold mb-4 flex items-center gap-2">
-              <Medal className="w-4 h-4 text-indigo-500" /> All Rankings
+              <Medal className="w-4 h-4 text-indigo-500" /> Complete Rankings
             </h2>
             <motion.div variants={container} initial="hidden" animate="show" className="space-y-2">
               {validLeaderboard.map((entry, idx) => {
-                const rank = idx + 1;
+                const rank = entry.rank || idx + 1;
                 const isCurrentUser = String(entry.userId) === String(user?.id);
-                const isTop3 = rank <= 3;
                 return (
                   <motion.div key={entry.userId} variants={item}>
                     <Card className={`flex items-center gap-4 py-3 px-4 ${isCurrentUser ? 'border-indigo-400 dark:border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : ''}`}>
                       {/* Rank */}
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black shrink-0 ${
+                        rank === 1 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' :
+                        rank === 2 ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300' :
+                        rank === 3 ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300' :
+                        'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      }`}>
                         {rank}
                       </div>
 
@@ -94,14 +98,23 @@ export default function LeaderboardPage() {
                         {entry.name?.[0]?.toUpperCase()}
                       </div>
 
-                      {/* Name */}
+                      {/* Name & Details */}
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm truncate">
                           {entry.name} {isCurrentUser && <span className="text-indigo-500 text-xs font-bold">(You)</span>}
                         </p>
-                        <p className="text-xs text-slate-400 flex items-center gap-2">
-                          <BookOpen className="w-3 h-3" /> {entry.attemptCount} attempts
-                          <TrendingUp className="w-3 h-3 ml-1" /> {entry.avgScore}% avg
+                        <p className="text-xs text-slate-400 flex items-center gap-3 flex-wrap">
+                          <span className="flex items-center gap-1">
+                            <BookOpen className="w-3 h-3" /> {entry.attemptCount} attempts
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <TrendingUp className="w-3 h-3" /> {entry.avgScore} avg
+                          </span>
+                          {entry.bestScore != null && (
+                            <span className="flex items-center gap-1">
+                              <Star className="w-3 h-3 text-amber-400" /> Best: {entry.bestScore}
+                            </span>
+                          )}
                         </p>
                       </div>
 

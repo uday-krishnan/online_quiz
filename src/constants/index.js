@@ -16,6 +16,13 @@ export const ROUTES = {
   HISTORY: '/history',
   LEADERBOARD: '/leaderboard',
   PROFILE: '/profile',
+
+  // Admin specific aliases
+  ADMIN: '/admin',
+  ADMIN_QUIZZES: '/admin/quizzes',
+  ADMIN_CREATE_QUIZ: '/admin/quizzes/create',
+  ADMIN_EDIT_QUIZ: '/admin/quizzes/:id/edit',
+  ADMIN_QUESTIONS: '/admin/quizzes/:id/questions',
 };
 
 export const TOKEN_KEY = 'quiz_token';

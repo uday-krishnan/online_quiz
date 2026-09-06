@@ -9,9 +9,11 @@ export const authApi = {
 // ── Quizzes ───────────────────────────────────────────────────────
 export const quizApi = {
   getAll: () => api.get('/quizzes'),
+  getById: (id) => api.get(`/quizzes/${id}`),
   create: (data) => api.post('/quizzes', data),
   update: (id, data) => api.put(`/quizzes/${id}`, data),
   delete: (id) => api.delete(`/quizzes/${id}`),
+  getLeaderboard: (quizId) => api.get(`/quizzes/${quizId}/leaderboard`),
 };
 
 // ── Questions ─────────────────────────────────────────────────────
@@ -22,9 +24,15 @@ export const questionApi = {
   delete: (id) => api.delete(`/questions/${id}`),
 };
 
-// ── Attempts ──────────────────────────────────────────────────────
+// ── Attempts & History ────────────────────────────────────────────
 export const attemptApi = {
   submit: (data) => api.post('/attempts/submit', data),
-  getByUser: (userId) => api.get(`/attempts/user/${userId}`),
-  getLeaderboard: () => api.get('/attempts/leaderboard'),
+  getMyHistory: () => api.get('/attempts/my-history'),
+  getByUser: () => api.get('/attempts/my-history'), // Safely use authenticated history
+  getLeaderboard: () => api.get('/leaderboard'),
+};
+
+// ── Users ─────────────────────────────────────────────────────────
+export const userApi = {
+  getProfile: () => api.get('/users/me'),
 };

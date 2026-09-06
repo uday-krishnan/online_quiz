@@ -17,24 +17,24 @@ const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
 export default function DashboardPage() {
   const { user, isAdmin } = useAuth();
   const { data: quizzes = [], isLoading: qLoading } = useQuizzes();
-  const { data: attempts = [], isLoading: aLoading } = useUserAttempts(user?.id);
+  const { data: attempts = [], isLoading: aLoading } = useUserAttempts();
 
   const recentQuizzes = [...quizzes].reverse().slice(0, 4);
-  const recentAttempts = [...attempts].reverse().slice(0, 4);
+  const recentAttempts = [...attempts].slice(0, 4);
 
   const avgScore = attempts.length
-    ? Math.round(attempts.reduce((s, a) => s + calcPct(a.score, a.totalQuestions), 0) / attempts.length)
+    ? Math.round(attempts.reduce((s, a) => s + (a.percentage ?? calcPct(a.score, a.totalQuestions)), 0) / attempts.length)
     : 0;
 
   const bestScore = attempts.length
-    ? Math.max(...attempts.map((a) => calcPct(a.score, a.totalQuestions)))
+    ? Math.max(...attempts.map((a) => a.percentage ?? calcPct(a.score, a.totalQuestions)))
     : null;
 
   const stats = [
-    { label: 'Total Quizzes', value: quizzes.length, icon: BookOpen, color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/30' },
+    { label: 'Available Quizzes', value: quizzes.length, icon: BookOpen, color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/30' },
     { label: 'Attempts Made', value: attempts.length, icon: Trophy, color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-900/30' },
     { label: 'Avg Score', value: `${avgScore}%`, icon: TrendingUp, color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-900/30' },
-    { label: 'Best Score', value: bestScore !== null ? `${bestScore}%` : '—', icon: Clock, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/30' },
+    { label: 'Best Score', value: bestScore !== null ? `${Math.round(bestScore)}%` : '—', icon: Clock, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/30' },
   ];
 
   return (
@@ -81,10 +81,14 @@ export default function DashboardPage() {
               ? [1, 2, 3].map((i) => <SkeletonCard key={i} />)
               : recentQuizzes.map((quiz) => (
                   <Link key={quiz.id} to={ROUTES.QUIZ_DETAIL.replace(':id', quiz.id)}>
-                    <Card hover className="flex items-center justify-between">
+                    <Card hover className="flex items-center justify-between gap-3">
                       <div>
                         <p className="font-semibold">{quiz.title}</p>
                         <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{quiz.description}</p>
+                        <div className="flex items-center gap-2 mt-1.5">
+                          {quiz.category && <span className="text-[11px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">{quiz.category}</span>}
+                          {quiz.difficulty && <span className="text-[11px] font-medium text-indigo-500 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded">{quiz.difficulty}</span>}
+                        </div>
                       </div>
                       <Badge color="indigo">{formatDuration(quiz.duration)}</Badge>
                     </Card>
@@ -105,17 +109,18 @@ export default function DashboardPage() {
             {aLoading
               ? [1, 2, 3].map((i) => <SkeletonCard key={i} />)
               : recentAttempts.map((attempt) => {
-                  const pct = calcPct(attempt.score, attempt.totalQuestions);
-                  const quiz = quizzes.find((q) => q.id === attempt.quizId);
+                  const pct = attempt.percentage != null
+                    ? Math.round(attempt.percentage)
+                    : calcPct(attempt.score, attempt.totalQuestions);
                   return (
-                    <Card key={attempt.id} className="space-y-2">
+                    <Card key={attempt.attemptId || attempt.id} className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className="font-semibold text-sm">{quiz?.title || `Quiz #${attempt.quizId}`}</p>
-                        <span className={`font-bold text-sm ${getScoreColor(attempt.score, attempt.totalQuestions || 1)}`}>
-                          {pct}/100
+                        <p className="font-semibold text-sm truncate">{attempt.quizTitle || `Quiz #${attempt.quizId}`}</p>
+                        <span className={`font-bold text-sm ${getScoreColor(attempt.score, attempt.totalMarks || attempt.totalQuestions || 1)}`}>
+                          {pct}%
                         </span>
                       </div>
-                      <ProgressBar value={pct} max={100} colorClass={getScoreBg(attempt.score, attempt.totalQuestions || 1)} />
+                      <ProgressBar value={pct} max={100} colorClass={getScoreBg(attempt.score, attempt.totalMarks || attempt.totalQuestions || 1)} />
                     </Card>
                   );
                 })}

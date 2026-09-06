@@ -13,7 +13,10 @@ import Button from '../components/ui/Button';
 const schema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   description: z.string().min(5, 'Description must be at least 5 characters'),
+  category: z.string().min(2, 'Category must be at least 2 characters'),
+  difficulty: z.enum(['Easy', 'Medium', 'Hard']),
   duration: z.coerce.number().int().min(1, 'Min 1 minute').max(300, 'Max 300 minutes'),
+  active: z.boolean().default(true),
 });
 
 export default function EditQuizPage() {
@@ -25,7 +28,14 @@ export default function EditQuizPage() {
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
-    values: quiz ? { title: quiz.title, description: quiz.description, duration: quiz.duration } : undefined,
+    values: quiz ? {
+      title: quiz.title,
+      description: quiz.description,
+      category: quiz.category || 'General',
+      difficulty: quiz.difficulty || 'Medium',
+      duration: quiz.duration || 30,
+      active: quiz.active ?? true,
+    } : undefined,
   });
 
   const onSubmit = async (data) => {
@@ -61,6 +71,7 @@ export default function EditQuizPage() {
               error={errors.title?.message}
               {...register('title')}
             />
+
             <div className="space-y-1.5">
               <label className="label">Description</label>
               <textarea
@@ -71,6 +82,26 @@ export default function EditQuizPage() {
               />
               {errors.description && <p className="text-xs text-red-500">{errors.description.message}</p>}
             </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Input
+                label="Category"
+                placeholder="e.g. Java"
+                error={errors.category?.message}
+                {...register('category')}
+              />
+
+              <div className="space-y-1.5">
+                <label className="label">Difficulty</label>
+                <select className="input" {...register('difficulty')}>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+                {errors.difficulty && <p className="text-xs text-red-500">{errors.difficulty.message}</p>}
+              </div>
+            </div>
+
             <Input
               label="Duration (minutes)"
               type="number"
@@ -79,6 +110,19 @@ export default function EditQuizPage() {
               error={errors.duration?.message}
               {...register('duration')}
             />
+
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="checkbox"
+                id="activeQuiz"
+                className="w-4 h-4 text-indigo-600 rounded"
+                {...register('active')}
+              />
+              <label htmlFor="activeQuiz" className="text-sm font-medium cursor-pointer">
+                Quiz is Published & Active
+              </label>
+            </div>
+
             <Button type="submit" loading={isSubmitting || updateMutation.isPending} className="w-full" size="lg">
               Save Changes
             </Button>
